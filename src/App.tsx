@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 type Message = { id: number; role: "user" | "assistant"; text: string };
 type Chat = { id: number; title: string; messages: Message[]; created: number };
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:4000";
+
 export default function App() {
   // messages = current open conversation
   const [messages, setMessages] = useState<Message[]>([
@@ -169,7 +171,7 @@ export default function App() {
     // Call backend API for real assistant reply (RAG enabled)
     (async () => {
       try {
-        const resp = await fetch("http://localhost:4000/api/assistant", {
+        const resp = await fetch(`${API_URL}/api/assistant`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ message: text, useRag: true }),
