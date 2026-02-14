@@ -1,0 +1,444 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* derive theme colors from Tailwind so CSS doesn't hardcode palette values */
+  :root {
+    --bg: theme("colors.slate.900");
+
+    /* primary/secondary come from Tailwind theme() — dark-mode defaults */
+    --primary: theme("colors.blue.500");
+    --brand: var(--primary);
+    --secondary: theme("colors.purple.600");
+
+    /* background image for dark mode (public folder) */
+    --bg-img: url("/darkmode-background.webp");
+
+    /* semantic tokens that components inherit; derived from primary where appropriate */
+    --text: theme("colors.slate.100");
+    --text-muted: theme("colors.slate.400");
+    --panel-border: color-mix(in srgb, var(--primary) 8%, transparent);
+    --input-border: color-mix(in srgb, var(--primary) 6%, transparent);
+    --btn-text: theme("colors.white");
+    --shadow: color-mix(in srgb, var(--primary) 12%, rgba(2, 6, 23, 0.6));
+  }
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: theme("colors.gray.50");
+    /* slightly lower panel tint for clearer text contrast */
+    --panel: color-mix(in srgb, var(--primary) 0.4%, transparent);
+    --muted: theme("colors.slate.700");
+
+    /* light-mode brand/primary pulled from Tailwind — centralized in --brand */
+    --brand: theme("colors.blue.600");
+    --primary: var(--brand);
+    --secondary: theme("colors.purple.500");
+
+    /* light background image (public folder) */
+    --bg-img: url("/lightmode-background.png");
+
+    /* semantic tokens for light */
+    --text: theme("colors.slate.900");
+    --text-muted: theme("colors.slate.700");
+    --panel-border: color-mix(in srgb, var(--primary) 12%, transparent);
+    --input-border: color-mix(in srgb, var(--primary) 6%, transparent);
+    --btn-text: theme("colors.white");
+    --shadow: color-mix(in srgb, var(--primary) 5%, rgba(2, 6, 23, 0.08));
+  }
+
+  /* use actual bg image + gradients for system light preference */
+  body {
+    background-image:
+      var(--bg-img),
+      radial-gradient(
+        1200px 600px at 10% 10%,
+        color-mix(in srgb, var(--primary) 8%, transparent),
+        transparent
+      ),
+      radial-gradient(
+        1000px 500px at 90% 90%,
+        color-mix(in srgb, var(--secondary) 6%, transparent),
+        transparent
+      );
+    background-repeat: no-repeat, no-repeat, no-repeat;
+    background-position:
+      center,
+      10% 10%,
+      90% 90%;
+    background-size:
+      cover,
+      1200px 600px,
+      1000px 500px;
+    background-color: var(--bg);
+    color: var(--text);
+  }
+}
+
+/* manual toggle support: add .light class on <html> to force light theme */
+:root.light {
+  --bg: theme("colors.gray.50");
+  /* reduce panel tint so text stands out more */
+  --panel: color-mix(in srgb, var(--primary) 8%, transparent);
+  --muted: theme("colors.slate.700");
+  --brand: theme("colors.blue.600");
+  --primary: theme("colors.gray.200");
+  --secondary: theme("colors.green.500");
+  /* light background image for manual toggle */
+  --bg-img: url("/lightmode-background.png");
+  /* semantic tokens for light */
+  --text: theme("colors.slate.900");
+  --text-muted: var(--muted);
+  --panel-border: color-mix(in srgb, var(--primary) 10%, transparent);
+  --input-border: color-mix(in srgb, var(--primary) 6%, transparent);
+  --btn-text: theme("colors.white");
+  --shadow: color-mix(in srgb, var(--primary) 8%, rgba(2, 6, 23, 0.08));
+}
+:root.light body {
+  background-image:
+    var(--bg-img),
+    radial-gradient(
+      1200px 600px at 10% 10%,
+      color-mix(in srgb, var(--primary) 8%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      1000px 500px at 90% 90%,
+      color-mix(in srgb, var(--secondary) 6%, transparent),
+      transparent
+    );
+  background-repeat: no-repeat, no-repeat, no-repeat;
+  background-position:
+    center,
+    10% 10%,
+    90% 90%;
+  background-size:
+    cover,
+    1200px 600px,
+    1000px 500px;
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  background-image:
+    var(--bg-img),
+    radial-gradient(
+      1200px 600px at 10% 10%,
+      color-mix(in srgb, var(--primary) 8%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      1000px 500px at 90% 90%,
+      color-mix(in srgb, var(--secondary) 6%, transparent),
+      transparent
+    );
+  background-repeat: no-repeat, no-repeat, no-repeat;
+  background-position:
+    center,
+    10% 10%,
+    90% 90%;
+  background-size:
+    cover,
+    1200px 600px,
+    1000px 500px;
+  background-color: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial;
+  padding: 3rem;
+}
+
+/* scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--primary), var(--secondary));
+  border-radius: 999px;
+  opacity: 0.5;
+}
+
+/* gradient utilities that follow the current color scheme */
+.avatar-gradient {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+}
+.avatar-gradient-sm {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+}
+.btn-gradient-primary {
+  background: linear-gradient(90deg, var(--secondary), var(--primary));
+  color: var(--btn-text);
+}
+
+/* generic button helper — buttons get secondary→primary gradient in all themes */
+.btn {
+  background: linear-gradient(90deg, var(--secondary), var(--primary));
+  color: var(--btn-text);
+  border-color: transparent;
+  box-shadow: 0 8px 30px var(--shadow);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.btn:hover {
+  transform: scale(1.05);
+}
+
+/* use secondary->primary gradient for `.btn` in light mode */
+:root.light .btn {
+  background: linear-gradient(90deg, var(--secondary), var(--primary));
+  color: var(--btn-text);
+  border-color: transparent;
+  box-shadow: 0 8px 30px var(--shadow);
+}
+@media (prefers-color-scheme: light) {
+  :root .btn {
+    background: linear-gradient(90deg, var(--secondary), var(--primary));
+    color: var(--btn-text);
+    border-color: transparent;
+    box-shadow: 0 8px 30px var(--shadow);
+  }
+}
+
+
+
+.focus-ring:focus {
+  outline: none;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 12%, transparent);
+  border-radius: 0.5rem;
+}
+
+/* small helpers for chat UI */
+.chat-panel {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--primary) 16%, transparent),
+    color-mix(in srgb, var(--secondary) 12%, transparent)
+  );
+  border-radius: 16px;
+  box-shadow: 0 6px 30px var(--shadow);
+  border: 1px solid var(--panel-border);
+}
+
+/* stronger border & shadow in light mode for better contrast */
+:root.light .chat-panel {
+  border: 1px solid var(--panel-border);
+  box-shadow: 0 10px 40px var(--shadow);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--primary) 30%, var(--secondary-light) transparent),
+    color-mix(in srgb, var(--secondary) 24%, var(--primary-light) transparent)
+  );
+}
+@media (prefers-color-scheme: light) {
+  :root .chat-panel {
+    border: 1px solid var(--panel-border);
+    box-shadow: 0 10px 40px var(--shadow);
+  }
+}
+
+.msg-user {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--primary) 12%, transparent),
+    color-mix(in srgb, var(--secondary) 8%, transparent)
+  );
+  border: 1px solid var(--panel-border);
+  color: var(--on-user-text, white);
+}
+.msg-assistant {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--primary) 2%, transparent),
+    color-mix(in srgb, var(--secondary) 1%, transparent)
+  );
+  border: 1px solid var(--panel-border);
+}
+
+/* typing bubble and animated dots */
+.typing-bubble {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 2%, transparent), color-mix(in srgb, var(--secondary) 1%, transparent));
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 280ms cubic-bezier(.2,.9,.2,1), transform 280ms cubic-bezier(.2,.9,.2,1);
+  will-change: opacity, transform;
+}
+.typing-bubble.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+.typing-bubble.hide {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.typing-dots { display: inline-flex; gap: 6px; align-items: center; }
+.typing-dots .dot { width: 6px; height: 6px; background: currentColor; border-radius: 999px; opacity: 0.25; transform: translateY(0); animation: typing-dots 1s infinite; }
+.typing-dots .dot:nth-child(1) { animation-delay: 0s; }
+.typing-dots .dot:nth-child(2) { animation-delay: 0.15s; }
+.typing-dots .dot:nth-child(3) { animation-delay: 0.3s; }
+@keyframes typing-dots {
+  0% { opacity: 0.25; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-4px); }
+  60% { opacity: 0.5; transform: translateY(0); }
+  100% { opacity: 0.25; transform: translateY(0); }
+}
+
+/* blinking caret shown during streaming type-out */
+.typing-caret {
+  display: inline-block;
+  width: 8px;
+  height: 1.2em;
+  margin-left: 6px;
+  background: currentColor;
+  vertical-align: text-bottom;
+  border-radius: 2px;
+  animation: caret-blink 1s steps(2, start) infinite;
+  opacity: 0.9;
+}
+@keyframes caret-blink {
+  0% { opacity: 1 }
+  50% { opacity: 0 }
+  100% { opacity: 1 }
+}
+
+.input-glass {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--primary) 1.5%, transparent),
+    color-mix(in srgb, var(--secondary) 0.75%, transparent)
+  );
+  border: 1px solid var(--input-border);
+  color: var(--text);
+}
+
+/* sidebar - stacked chats */
+.chat-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 8px;
+}
+.chat-item {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--primary) 1.5%, transparent),
+    color-mix(in srgb, var(--secondary) 0.75%, transparent)
+  );
+  padding: 10px 12px;
+  border-radius: 10px;
+  margin-bottom: -8px;
+  border: 1px solid var(--panel-border);
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+  color: var(--text);
+}
+.chat-item:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px var(--shadow);
+  z-index: 10;
+}
+.chat-item .meta {
+  font-size: 12px;
+  opacity: 0.7;
+  color: var(--text-muted);
+}
+.chat-item.active {
+  box-shadow: 0 12px 36px var(--shadow);
+  transform: translateY(-6px);
+  z-index: 20;
+}
+
+/* delete button for sidebar chat items */
+.chat-item { position: relative; }
+.chat-item .delete-btn { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: transparent; color: var(--text-muted); opacity: 0; transform: translateY(-4px) scale(0.95); transition: opacity .12s ease, transform .12s ease, background-color .12s ease; pointer-events: none; border: none; }
+.chat-item .delete-btn:hover { background: color-mix(in srgb, var(--primary) 6%, transparent); color: var(--text); }
+.chat-item:hover .delete-btn { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+
+/* light-mode adjustments for stacked items */
+:root.light .chat-item {
+  border: 1px solid var(--panel-border);
+  box-shadow: 0 6px 20px var(--shadow);
+}
+@media (prefers-color-scheme: light) {
+  :root .chat-item {
+    border: 1px solid var(--panel-border);
+    box-shadow: 0 6px 20px var(--shadow);
+  }
+}
+
+@media (max-width: 640px) {
+  body {
+    padding: 1rem;
+  }
+}
+
+/* semantic text helpers that follow the active theme */
+.text-muted {
+  color: var(--text-muted);
+}
+.text-primary {
+  color: var(--text);
+}
+
+/* form elements inherit theme colors */
+input,
+textarea,
+select,
+button {
+  color: var(--text);
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
+}
+
+/* small component helpers (use theme tokens) */
+.avatar-user {
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+.border-panel {
+  border-color: var(--panel-border);
+}
+.bg-panel {
+  background: var(--panel);
+}
+.bg-panel-strong {
+  background: color-mix(in srgb, var(--primary) 6%, transparent);
+}
+
+/* Ensure `.btn` uses the secondary->primary gradient in dark mode even when other utility classes (like `.bg-panel`) are present. */
+:root:not(.light) .btn,
+:root:not(.light) .btn.bg-panel {
+  background: linear-gradient(90deg, var(--secondary), var(--primary));
+  color: var(--btn-text);
+  border-color: transparent;
+  box-shadow: 0 8px 30px color-mix(in srgb, var(--primary) 12%, rgba(2,6,23,0.45));
+}
+@media (prefers-color-scheme: dark) {
+  :root .btn,
+  :root .btn.bg-panel {
+    background: linear-gradient(90deg, var(--secondary), var(--primary));
+    color: var(--btn-text);
+    border-color: transparent;
+    box-shadow: 0 8px 30px color-mix(in srgb, var(--primary) 12%, rgba(2,6,23,0.45));
+  }
+}
