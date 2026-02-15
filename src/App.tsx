@@ -22,6 +22,7 @@ export default function App() {
     }
   });
   const [activeChatId, setActiveChatId] = useState<number | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   // theme: 'light' or 'dark' (persisted to localStorage)
   const [theme, setTheme] = useState<"light" | "dark">(() => {
@@ -60,13 +61,111 @@ export default function App() {
   }, [messages, activeChatId]);
 
   const listRef = useRef<HTMLDivElement | null>(null);
+  const textRef = useRef<HTMLTextAreaElement | null>(null);
+  const chatScrollbarTimer = useRef<number | null>(null);
+  const textScrollbarTimer = useRef<number | null>(null);
+
+  // behavior: hidden by default (idle); show while user scrolls/inputs, then re-hide after 3s
+  const SCROLL_HIDE_AFTER_MS = 3000; // hide after 3s of no scroll activity
+  const TEXT_HIDE_AFTER_MS = 3000; // hide textarea scrollbar after 3s of inactivity
 
   useEffect(() => {
     listRef.current?.scrollTo({
-      top: listRef.current.scrollHeight,
+      top: listRef.current?.scrollHeight,
       behavior: "smooth",
     });
   }, [messages]);
+
+  // always keep the idle (hidden) class active except during scroll/typing
+  useEffect(() => {
+    const chatEl = listRef.current;
+    const taEl = textRef.current;
+
+    const clearChatTimer = () => {
+      if (chatScrollbarTimer.current) {
+        window.clearTimeout(chatScrollbarTimer.current);
+        chatScrollbarTimer.current = null;
+      }
+    };
+    const clearTextTimer = () => {
+      if (textScrollbarTimer.current) {
+        window.clearTimeout(textScrollbarTimer.current);
+        textScrollbarTimer.current = null;
+      }
+    };
+
+    const showChatScrollbar = () => {
+      if (!chatEl) return;
+      chatEl.classList.add("show-scrollbar");
+      chatEl.classList.remove("hide-scrollbar");
+      clearChatTimer();
+      chatScrollbarTimer.current = window.setTimeout(() => {
+        chatEl.classList.remove("show-scrollbar");
+        chatEl.classList.add("hide-scrollbar");
+      }, SCROLL_HIDE_AFTER_MS);
+    };
+
+    const showTextScrollbar = () => {
+      if (!taEl) return;
+      taEl.classList.add("show-scrollbar");
+      taEl.classList.remove("hide-scrollbar");
+      clearTextTimer();
+      textScrollbarTimer.current = window.setTimeout(() => {
+        taEl.classList.remove("show-scrollbar");
+        taEl.classList.add("hide-scrollbar");
+      }, TEXT_HIDE_AFTER_MS);
+    };
+
+    const handleChatLeave = () => {
+      clearChatTimer();
+      chatScrollbarTimer.current = window.setTimeout(() => chatEl?.classList.add("hide-scrollbar"), SCROLL_HIDE_AFTER_MS);
+    };
+
+    const handleTextBlur = () => {
+      clearTextTimer();
+      taEl?.classList.add("hide-scrollbar");
+    };
+
+    // ensure idle state by default
+    if (chatEl && !chatEl.classList.contains("hide-scrollbar")) chatEl.classList.add("hide-scrollbar");
+    if (taEl && !taEl.classList.contains("hide-scrollbar")) taEl.classList.add("hide-scrollbar");
+
+    if (chatEl) {
+      chatEl.addEventListener("scroll", showChatScrollbar, { passive: true });
+      chatEl.addEventListener("wheel", showChatScrollbar, { passive: true });
+      chatEl.addEventListener("touchstart", showChatScrollbar, { passive: true });
+      chatEl.addEventListener("touchmove", showChatScrollbar, { passive: true });
+      chatEl.addEventListener("mouseleave", handleChatLeave);
+    }
+
+    if (taEl) {
+      // only show textarea scrollbar when the user scrolls the textarea (not on focus/input)
+      taEl.addEventListener("scroll", showTextScrollbar, { passive: true });
+      taEl.addEventListener("wheel", showTextScrollbar, { passive: true });
+      taEl.addEventListener("touchstart", showTextScrollbar, { passive: true });
+      taEl.addEventListener("touchmove", showTextScrollbar, { passive: true });
+      taEl.addEventListener("blur", handleTextBlur);
+    }
+
+    return () => {
+      if (chatEl) {
+        chatEl.removeEventListener("scroll", showChatScrollbar);
+        chatEl.removeEventListener("wheel", showChatScrollbar);
+        chatEl.removeEventListener("touchstart", showChatScrollbar);
+        chatEl.removeEventListener("touchmove", showChatScrollbar);
+        chatEl.removeEventListener("mouseleave", handleChatLeave);
+        clearChatTimer();
+      }
+      if (taEl) {
+        taEl.removeEventListener("scroll", showTextScrollbar);
+        taEl.removeEventListener("wheel", showTextScrollbar);
+        taEl.removeEventListener("touchstart", showTextScrollbar);
+        taEl.removeEventListener("touchmove", showTextScrollbar);
+        taEl.removeEventListener("blur", handleTextBlur);
+        clearTextTimer();
+      }
+    };
+  }, []);
 
   const [isTyping, setTyping] = useState(false);
 
@@ -289,16 +388,17 @@ export default function App() {
   }
 
   function clearAllChats() {
-    if (!chats.length) return;
+    if (!chats.length) return false;
     const ok = window.confirm(
       "Clear all saved conversations? This cannot be undone.",
     );
-    if (!ok) return;
+    if (!ok) return false;
     setChats([]);
     try {
       localStorage.removeItem("nerd_chats");
     } catch {}
     setActiveChatId(null);
+    return true;
   }
 
   function onKey(e: React.KeyboardEvent<HTMLTextAreaElement>) {
@@ -312,7 +412,17 @@ export default function App() {
     <div className="max-w-6xl mx-auto">
       <header className="mb-6 flex items-center justify-between">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-lg overflow-hidden shadow-lg">
+          {/* hamburger - visible on md and below (hidden on lg+) */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            className="lg:hidden p-2 rounded-md hover:bg-white/5 transition focus-ring"
+            aria-label="Open menu"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-current"><path d="M3 12h18M3 6h18M3 18h18" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          </button>
+
+          <div className="w-10 h-10 rounded-lg overflow-hidden shadow-lg lg:w-12 lg:h-12">
             <img
               src="/useravatar.jpg"
               alt="You"
@@ -324,7 +434,7 @@ export default function App() {
           </div>
         </div>
         <div className="flex items-center gap-3">
-          <div className="hidden sm:flex gap-3">
+          <div className="hidden lg:flex gap-3">
             <button
               onClick={createNewChat}
               className="px-4 py-2 rounded-md border-0 btn-gradient-primary shadow-lg hover:scale-105 transition-transform btn"
@@ -344,7 +454,7 @@ export default function App() {
             href="https://discord.gg/VFnyGbMx"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-4 py-2 rounded-md border-0 btn-gradient-primary shadow-lg hover:scale-105 transition-transform btn"
+            className="hidden lg:inline-flex h-10 items-center px-4 rounded-md border-0 btn-gradient-primary shadow-lg hover:scale-105 transition-transform btn whitespace-nowrap min-w-[96px]"
             title="Join us on Discord"
             aria-label="Join us on Discord"
           >
@@ -451,9 +561,62 @@ export default function App() {
         </div>
       </header>
 
+      {/* mobile drawer remains in DOM so open/close can animate */}
+      <div className={`fixed inset-0 z-40 lg:hidden ${mobileOpen ? '' : 'pointer-events-none'}`} aria-hidden={!mobileOpen}>
+        <div
+          className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ${mobileOpen ? 'opacity-100' : 'opacity-0'}`}
+          onClick={() => setMobileOpen(false)}
+        />
+
+        <nav
+          className={`absolute left-0 top-0 h-full w-80 drawer-panel p-4 shadow-xl transform transition-transform duration-300 ease-out ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="flex items-center justify-between mb-4">
+            <div className="text-lg font-medium">Conversations</div>
+            <button className="p-2 rounded-md hover:bg-white/5" onClick={() => setMobileOpen(false)} aria-label="Close menu">✕</button>
+          </div>
+
+          <div className="chat-list">
+            {chats.length === 0 ? (
+              <div className="rounded-md bg-panel p-3 text-sm text-muted">No conversations yet — your chats will appear here.</div>
+            ) : (
+              chats.map((c) => (
+                <div key={c.id} onClick={() => { openChat(c.id); setMobileOpen(false); }} className={`chat-item ${c.id === activeChatId ? 'active' : ''}`}>
+                  <div className="font-medium text-sm truncate">{c.title}</div>
+                  <div className="meta">{new Date(c.created).toLocaleString()}</div>
+
+                  <button
+                    className="delete-btn absolute top-2 right-2 w-7 h-7 rounded-full flex items-center justify-center text-xs text-muted bg-panel hover:bg-panel-strong"
+                    aria-label={`Delete chat ${c.title}`}
+                    onClick={(e) => { e.stopPropagation(); deleteChat(c.id); }}
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="mt-4 space-y-2">
+              <button onClick={() => { createNewChat(); setMobileOpen(false); }} className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md border-0 bg-panel hover:bg-panel-strong transition btn">+ New chat</button>
+              <button onClick={() => { const cleared = clearAllChats(); if (cleared) setMobileOpen(false); }} className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md border-0 bg-panel hover:bg-panel-strong transition btn">Clear all chats</button>
+              <a
+                href="https://discord.gg/VFnyGbMx"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md border-0 btn-gradient-primary shadow-lg hover:scale-105 transition-transform btn"
+                title="Join us on Discord"
+                aria-label="Join us on Discord"
+              >
+                JOIN US!
+              </a>          </div>
+        </nav>
+      </div>
+
       <main className="chat-panel overflow-hidden grid grid-cols-1 sm:grid-cols-4 gap-6 p-1">
         {/* sidebar */}
-        <aside className="col-span-1 hidden sm:flex flex-col gap-3 p-4">
+        <aside className="col-span-1 hidden lg:flex flex-col gap-3 p-4">
           <div className="chat-list">
             {chats.length === 0 ? (
               <div className="rounded-md bg-white/2 p-3 text-sm text-muted">
@@ -498,7 +661,7 @@ export default function App() {
 
         {/* chat area */}
         <section className="col-span-1 sm:col-span-3 p-6 flex flex-col h-[70vh]">
-          <div ref={listRef} className="flex-1 overflow-auto space-y-4 pr-2">
+          <div ref={listRef} className="flex-1 overflow-auto space-y-4 pr-2 hide-scrollbar">
             {messages.map((m) => (
               <div
                 key={m.id}
@@ -563,12 +726,13 @@ export default function App() {
           <div className="mt-4 pt-4 border-t border-panel">
             <div className="flex gap-3 items-end">
               <textarea
+                ref={textRef}
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
                 onKeyDown={onKey}
                 placeholder="Type a message... (Enter to send, Shift+Enter for newline)"
                 rows={1}
-                className="flex-1 resize-none rounded-xl p-3 text-sm input-glass focus:outline-none focus-ring"
+                className="flex-1 resize-none rounded-xl p-3 text-sm input-glass focus:outline-none focus-ring hide-scrollbar"
               />
               <button
                 onClick={send}

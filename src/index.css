@@ -173,7 +173,20 @@ body {
   background: linear-gradient(180deg, var(--primary), var(--secondary));
   border-radius: 999px;
   opacity: 0.5;
+  transition: opacity 320ms cubic-bezier(.2,.9,.2,1);
 }
+
+/* hide-scrollbar class toggles an invisible thumb & track (used by JS when idle) */
+.hide-scrollbar::-webkit-scrollbar { width: 0; height: 0; }
+.hide-scrollbar::-webkit-scrollbar-track { background: transparent; }
+.hide-scrollbar::-webkit-scrollbar-thumb { opacity: 0; }
+.hide-scrollbar { scrollbar-width: none; /* Firefox */ scrollbar-color: transparent transparent; transition: scrollbar-color 320ms cubic-bezier(.2,.9,.2,1); }
+
+/* explicit visible state */
+.show-scrollbar::-webkit-scrollbar { width: 10px; height: 10px; }
+.show-scrollbar::-webkit-scrollbar-track { background: color-mix(in srgb, var(--bg) 6%, transparent); }
+.show-scrollbar::-webkit-scrollbar-thumb { opacity: 0.5; }
+.show-scrollbar { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--primary) 40%, var(--bg) 60%) color-mix(in srgb, var(--bg) 6%, transparent); transition: scrollbar-color 320ms cubic-bezier(.2,.9,.2,1); }
 
 /* gradient utilities that follow the current color scheme */
 .avatar-gradient {
@@ -236,6 +249,29 @@ body {
   box-shadow: 0 6px 30px var(--shadow);
   border: 1px solid var(--panel-border);
 }
+
+/* drawer panel uses secondary color as background (adapts to light/dark via --secondary) */
+.drawer-panel {
+  background: linear-gradient(180deg, var(--secondary), color-mix(in srgb, var(--secondary) 85%, var(--primary) 15%));
+  color: var(--btn-text);
+  /* smooth GPU-accelerated slide */
+  will-change: transform, opacity;
+  transition: transform 300ms cubic-bezier(.2,.9,.2,1), opacity 300ms linear;
+}
+.drawer-panel .chat-item {
+  background: color-mix(in srgb, var(--btn-text) 0.04, transparent);
+  border: 1px solid color-mix(in srgb, var(--btn-text) 0.08, transparent);
+  color: var(--btn-text);
+}
+.drawer-panel .chat-item .meta { color: color-mix(in srgb, var(--btn-text) 0.72, transparent); }
+.drawer-panel .delete-btn { background: transparent; color: var(--btn-text); border: 1px solid color-mix(in srgb, var(--btn-text) 0.06, transparent); }
+
+@media (prefers-color-scheme: light) {
+  /* adjust drawer text color for light mode where --secondary may be light */
+  :root .drawer-panel { color: theme('colors.white'); }
+  :root .drawer-panel .chat-item { background: color-mix(in srgb, theme('colors.white') 0.06, transparent); border: 1px solid color-mix(in srgb, theme('colors.white') 0.08, transparent); }
+}
+
 
 /* stronger border & shadow in light mode for better contrast */
 :root.light .chat-panel {
